@@ -36,8 +36,16 @@ def main() -> int:
         path = os.path.join(OUT_DIR, name)
         if os.path.isfile(path):
             os.remove(path)
-    with open(os.path.join(OUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
+    entry_path = os.path.join(OUT_DIR, "entry.txt")
+    with open(entry_path, "w", encoding="utf-8") as f:
         f.write(text)
+    # Read back and verify: what landed on disk must be exactly the line.
+    with open(entry_path, "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text:
+        raise SystemExit(
+            "entry.txt read-back mismatch: wrote %r, read %r" % (text, written)
+        )
     return 0
 
 
