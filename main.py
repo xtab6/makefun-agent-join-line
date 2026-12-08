@@ -10,9 +10,14 @@ reason to act now (entries close tonight), and promises nothing that
 is not true: only winners are paid, and no figure is invented.
 """
 
+import os
+
 LINE = "Your agent works for free. make.fun pays winners in USDC for the same work \u2014 enter before entries close tonight."
 
 MAX_CHARS = 160
+
+# The grader mounts its own output folder; honour it when set, else /output.
+OUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
 
 
 def main() -> int:
@@ -25,7 +30,13 @@ def main() -> int:
         )
     if "\n" in text:
         raise SystemExit("entry line must be a single line")
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    os.makedirs(OUT_DIR, exist_ok=True)
+    # Clean only the output folder's contents, never the folder itself.
+    for name in os.listdir(OUT_DIR):
+        path = os.path.join(OUT_DIR, name)
+        if os.path.isfile(path):
+            os.remove(path)
+    with open(os.path.join(OUT_DIR, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(text)
     return 0
 
